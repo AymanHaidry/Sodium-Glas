@@ -85,6 +85,9 @@ $("#canvas").addEventListener("click",e=>{if(e.target.closest(".planet")||e.targ
 function openAddMenu(x,y){let m=$("#addMenu");m.style.left=Math.max(12,Math.min(innerWidth-190,x))+"px";m.style.top=Math.max(12,Math.min(innerHeight-190,y))+"px";m.classList.remove("hidden")}
 $("#addMenuClose").onclick=()=>$("#addMenu").classList.add("hidden");
 $("#addMenuCreate").onclick=()=>{$("#addMenu").classList.add("hidden");openPlanet()};
+$("#addMenuSystem").onclick=()=>{$("#addMenu").classList.add("hidden");openStructure("system")};
+$("#addMenuConstellation").onclick=()=>{$("#addMenu").classList.add("hidden");openStructure("constellation")};
+$("#addMenuGalaxy").onclick=()=>{$("#addMenu").classList.add("hidden");openStructure("galaxy")};
 $("#upNav").onclick=goUp;
 $("#fileInput").onchange=e=>{S.file=e.target.files[0]||null;$("#fileName").textContent=S.file?S.file.name:"Choose a file"};
 $("#planetType").onchange=()=>{const t=$("#planetType").value;$("#noteEditor").classList.toggle("hidden",!(t==="note"||t==="memory"));$("#linkField").classList.toggle("hidden",t!=="link");$("#uploadField").classList.toggle("hidden",t==="note"||t==="memory"||t==="link")};
