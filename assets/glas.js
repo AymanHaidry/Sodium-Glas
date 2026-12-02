@@ -58,7 +58,7 @@ function render(){
  $("#viewTitle").textContent=scopeLabel();$("#viewSub").textContent=S.scope.type==="universe"?"Everything begins somewhere.":"Explore what lives here.";
  $("#upNav").hidden=S.scope.type==="universe";
 }
-function showPlanet(p){
+function legacy_showPlanet_v2(p){
  document.body.classList.add("mobile-panel");
  $("#panelTitle").textContent=p.title;
  const body=p.content||{};
@@ -66,7 +66,7 @@ function showPlanet(p){
  $("#removePlanet").onclick=()=>removePlanet(p);$("#editPlanet").onclick=()=>editPlanet(p);
 }
 function resetPanel(){document.body.classList.remove("mobile-panel");let p=$("#panel");$("#panelTitle").textContent="Your space";p.innerHTML='<p>A little space for everything that matters.</p><div class="stats"><div><b>'+S.planets.length+'</b><small>PLANETS</small></div><div><b>'+S.systems.length+'</b><small>SYSTEMS</small></div><div><b>'+S.constellations.length+'</b><small>CONSTELLATIONS</small></div><div><b>'+S.galaxies.length+'</b><small>GALAXIES</small></div></div><div class="section-title">RECENTLY CREATED</div><div id="recent" class="recent"></div>';render()}
-function openPlanet(){if(S.preview)return toast("Return to the present first.");$("#planetForm").reset();S.file=null;$("#fileName").textContent="Choose a file";$("#planetModalTitle").textContent="Add to your space";modal("planetModal",true)}
+function legacy_openPlanet_v2(){if(S.preview)return toast("Return to the present first.");$("#planetForm").reset();S.file=null;$("#fileName").textContent="Choose a file";$("#planetModalTitle").textContent="Add to your space";modal("planetModal",true)}
 function editPlanet(p){openPlanet();$("#planetModalTitle").textContent="Edit planet";$("#planetName").value=p.title;$("#planetType").value=p.object_type||"note";$("#planetDesc").value=p.description||"";$("#noteBody").value=p.content?.body||"";$("#planetName").dataset.edit=p.id}
 async function createPlanet(e){
  e.preventDefault();const editId=$("#planetName").dataset.edit;let old=editId?S.planets.find(x=>x.id===editId):null;
