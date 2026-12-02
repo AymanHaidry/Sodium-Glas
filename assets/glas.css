@@ -29,3 +29,10 @@
 @keyframes objectDrift{50%{translate:0 -6px}}
 @media(max-width:700px){.system-core{width:58px;height:58px}.orbit-ring{width:calc(var(--r)*1.55);height:calc(var(--r)*1.55)}.shape-system,.shape-constellation,.shape-galaxy{transform:scale(.8)}}
 @media(prefers-reduced-motion:reduce){.thing,.system-core,.orbit-ring,.shape-system{animation:none!important}}
+
+/* Galaxy opens as a contained constellation atlas */
+.galaxy-view{inset:7% 8%;border:1px solid #d9e9ff24;border-radius:28px;background:linear-gradient(145deg,#111a2ac9,#090e1cdd);box-shadow:0 25px 100px #0007,inset 0 1px #ffffff0c;backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-content:center;justify-items:center;gap:22px;padding:34px;overflow:auto}
+.galaxy-view .thing{position:relative!important;left:auto!important;top:auto!important;transform:none;min-height:130px;justify-content:center;width:100%;max-width:180px;border-radius:18px;background:#ffffff06;border:1px solid #ffffff0d;padding:12px;transition:background .2s,border-color .2s}
+.galaxy-view .thing:hover{background:#ffffff0c;border-color:#b7dfff55}
+.galaxy-view .thing-name{white-space:normal;text-align:center}
+@media(max-width:700px){.galaxy-view{inset:5% 3%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px}.galaxy-view .thing{min-height:115px}}
