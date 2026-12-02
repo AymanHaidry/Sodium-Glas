@@ -92,3 +92,12 @@ $("#upNav").onclick=goUp;
 $("#fileInput").onchange=e=>{S.file=e.target.files[0]||null;$("#fileName").textContent=S.file?S.file.name:"Choose a file"};
 $("#planetType").onchange=()=>{const t=$("#planetType").value;$("#noteEditor").classList.toggle("hidden",!(t==="note"||t==="memory"));$("#linkField").classList.toggle("hidden",t!=="link");$("#uploadField").classList.toggle("hidden",t==="note"||t==="memory"||t==="link")};
 window.addEventListener("pointerup",()=>{if(S.drag?.kind==="planet"&&S.drag.moved){let p=S.planets.find(x=>x.id===S.drag.id);if(p){p.updated_at=stamp();saveRow("planets",p).catch(e=>toast(e.message))}}});
+
+
+function openPlanet(){if(S.preview)return toast("Return to the present first.");$("#planetForm").reset();delete $("#planetName").dataset.edit;S.file=null;$("#fileName").textContent="Choose a file";$("#planetModalTitle").textContent="Add to your space";modal("planetModal",true)}
+function showPlanet(p){
+ document.body.classList.add("mobile-panel");$("#panelTitle").textContent=p.title;const body=p.content||{};
+ $("#panel").innerHTML='<p class="eyebrow">PLANET · '+esc((p.object_type||"note").toUpperCase())+'</p><p>'+esc(p.description||"")+'</p>'+(body.body?'<div class="note-body">'+esc(body.body).replace(/\n/g,"<br>")+'</div>':"")+(body.file_name?'<div class="recent-item">📎 '+esc(body.file_name)+'</div>':"")+(body.file_path?'<button class="quick" id="openPlanetFile">↗　<b>Open uploaded file</b></button>':"")+'<div class="section-title">DETAILS</div><div class="recent-item">Created · '+new Date(p.created_at).toLocaleString()+'</div><div class="section-title">ACTIONS</div><button class="quick" id="editPlanet">✎　<b>Edit planet</b></button><button class="quick" id="removePlanet">⌫　<b>Remove planet</b></button>';
+ $("#removePlanet").onclick=()=>removePlanet(p);$("#editPlanet").onclick=()=>editPlanet(p);
+ const fileBtn=$("#openPlanetFile");if(fileBtn)fileBtn.onclick=async()=>{try{const r=await cloud.storage.from("glas-assets").createSignedUrl(p.content.file_path,300);if(r.error)throw r.error;window.open(r.data.signedUrl,"_blank","noopener")}catch(e){toast(e.message||"Could not open file.")}};
+}
