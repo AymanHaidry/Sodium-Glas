@@ -20,3 +20,20 @@ drop policy if exists "Users upload own Glas assets" on storage.objects;create p
 drop policy if exists "Users update own Glas assets" on storage.objects;create policy "Users update own Glas assets" on storage.objects for update to authenticated using(bucket_id='glas-assets' and (storage.foldername(name))[1]=(select auth.uid())::text) with check(bucket_id='glas-assets' and (storage.foldername(name))[1]=(select auth.uid())::text);
 drop policy if exists "Users delete own Glas assets" on storage.objects;create policy "Users delete own Glas assets" on storage.objects for delete to authenticated using(bucket_id='glas-assets' and (storage.foldername(name))[1]=(select auth.uid())::text);
 grant select,insert,update,delete on public.galaxies,public.constellations,public.systems,public.planets,public.associations,public.universe_events to authenticated;
+
+-- Enforce that every parent-child reference belongs to the same user.
+do $$ begin
+  if not exists(select 1 from pg_constraint where conname='galaxies_id_user_unique') then alter table public.galaxies add constraint galaxies_id_user_unique unique(id,user_id); end if;
+  if not exists(select 1 from pg_constraint where conname='constellations_id_user_unique') then alter table public.constellations add constraint constellations_id_user_unique unique(id,user_id); end if;
+  if not exists(select 1 from pg_constraint where conname='systems_id_user_unique') then alter table public.systems add constraint systems_id_user_unique unique(id,user_id); end if;
+end $$;
+alter table public.constellations drop constraint if exists constellations_galaxy_id_fkey;
+alter table public.constellations add constraint constellations_galaxy_owner_fk foreign key(galaxy_id,user_id) references public.galaxies(id,user_id);
+alter table public.systems drop constraint if exists systems_constellation_id_fkey;
+alter table public.systems add constraint systems_constellation_owner_fk foreign key(constellation_id,user_id) references public.constellations(id,user_id);
+alter table public.planets drop constraint if exists planets_system_id_fkey;
+alter table public.planets add constraint planets_system_owner_fk foreign key(system_id,user_id) references public.systems(id,user_id);
+alter table public.associations drop constraint if exists associations_from_galaxy_id_fkey;
+alter table public.associations add constraint associations_from_galaxy_owner_fk foreign key(from_galaxy_id,user_id) references public.galaxies(id,user_id) on delete cascade;
+alter table public.associations drop constraint if exists associations_to_galaxy_id_fkey;
+alter table public.associations add constraint associations_to_galaxy_owner_fk foreign key(to_galaxy_id,user_id) references public.galaxies(id,user_id) on delete cascade;
