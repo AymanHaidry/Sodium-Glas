@@ -1,46 +1,27 @@
-# Sodium-Glas
-Sodium Glas is "that" product. It is a digital sanctuary—a window into Planet Pupli. We’ve carved 400 perfect plots into an obsidian-glass map for you to rent, own, and curate. It’s remarkably simple, yet incredibly powerful. Powered by the Concordia spine, it is the future of spatial preservation. It just works.
+# Skeyedier Glas
+A rebuild of Sodium Glas into a personal spatial universe.
 
-"The future is worth preserving."
-Every once in a while, a revolutionary product comes along that changes everything. Sodium Glas is that product. It is a digital sanctuary—a window into Planet Pupli. We’ve carved 400 perfect plots into an obsidian-glass map for you to rent, own, and curate. It’s remarkably simple, yet incredibly powerful. Powered by the Concordia spine, it is the future of spatial preservation. It just works.
+## Product model
+- Planet: any digital object — notes, links, photos, documents, memories, projects, collections, and future types.
+- System: a sun and related planets.
+- Constellation: related systems.
+- Galaxy: related constellations.
+- Association: a relationship between independent galaxies. Galaxies are associated, never structurally linked.
+- Time travel: inspect saved universe snapshots and the events that shaped the universe.
 
-◈ The Pillars of Sodium
-I. The Grid (The Map of Pupli)
-A 70-degree fixed-axis isometric interface. 400 nodes of pure potential. Each cell is a gateway to a private history, designed with a focus on tactile interaction and visual depth.
+The universe starts empty. The user decides how it grows; Glas should assist without imposing a folder tree.
 
-II. The Glass (The User Experience)
-We’ve removed the clutter. What’s left is a "Walled Garden" of obsidian glass and light. High-density typography meets spatial computing, ensuring the interface disappears so the artifacts can speak.
+## Stack
+Static HTML/CSS/JavaScript on Vercel; Supabase Auth, Postgres with owner-scoped RLS, and private Storage. No service-role key in browser code.
 
-III. The Spine (Server Concordia)
-The central nervous system. Concordia manages the flow of data, authentication, and artifact synchronization. It is the invisible hand that keeps the ecosystem in perfect harmony.
+## Configure Supabase
+1. Select or create the intended Supabase project.
+2. Apply the migration in supabase/migrations/20261202000000_skeyedier_glas.sql in its SQL Editor.
+3. Set supabaseUrl and supabasePublishableKey in config.js. Only the publishable key belongs in browser code.
+4. Add the deployed URL to Supabase Auth URL Configuration and allowed redirect URLs.
+5. Test sign-up, email confirmation, sign-in, and cross-user isolation.
 
-◈ Operational Architecture
-This repository contains the full system-stack for the Sodium ecosystem:
+Until configured, Explore a local demo uses browser local storage only; it is not cloud-backed.
 
-login.html: The gateway. Secure, minimalist, and designed to inspire.
-
-index.html: The Planetary System. The 400-plot grid of Pupli.
-
-museum.html: The Curation Engine. A 3D-spatial gallery supporting up to 7 curated artifacts.
-
-admin.html: The Command Center. Manual authorization of the Concordia Spine.
-
-spine.js: The "Brain." Unified logic linking the frontend to the vault.
-
-◈ Technical Protocol
-Logic: Javascript / Spine Architecture
-
-Visuals: A-Frame 3D / CSS Obsidian Flow
-
-Authentication: AES-simulated ID generation via Concordia
-
-Curation: Max 7 objects per node to ensure digital scarcity and high fidelity.
-
-◈ Exclusive License
-Copyright © 2024-2026 Sodium Glas & Astronautia. All Rights Reserved.
-
-"Everything we do, we do with a focus on privacy and perfection."
-
-This is a Closed Ecosystem. It is private. It is Sodium. Unauthorized copying, modification, or distribution of this code via any medium is strictly prohibited. The architecture of the Concordia Spine and the visual language of the Pupli Grid are the exclusive property of the creator.
-
-"Design is not just what it looks like and feels like. Design is how it works." — Sodium
+## Deployment
+Vercel project glas.sodium is connected to this repository. Review the rebuild branch deployment before merging to main; existing production domains remain attached to the same project.
