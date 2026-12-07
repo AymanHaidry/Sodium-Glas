@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="icon" type="image/png" href="Screenshot 2025-11-07 203000.png">
+    
     <title>Skeyedier Glas — Viewer</title>
     <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
-</head>
+<link rel="icon" type="image/svg+xml" href="/glas-icon.svg"><style>
+/* GLAS ATMOSPHERE — richer nebula colour, still deep-space dark */
+body{background-image:radial-gradient(ellipse at 13% 16%,rgba(42,112,255,.42),transparent 36%),radial-gradient(ellipse at 84% 18%,rgba(184,72,255,.34),transparent 34%),radial-gradient(ellipse at 58% 91%,rgba(0,213,219,.27),transparent 39%),radial-gradient(ellipse at 48% 48%,#17234b 0%,#090d21 66%,#060817 100%)!important;background-size:135% 135%!important;animation:glasColorDrift 26s ease-in-out infinite alternate}
+@keyframes glasColorDrift{0%{background-position:0% 0%;filter:saturate(1.05)}50%{background-position:65% 35%;filter:saturate(1.32)}100%{background-position:100% 80%;filter:saturate(1.18)}}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}}
+</style></head>
 <body style="margin:0; background:#10152e;">
     <a-scene>
         <a-sky color="#020b1c"></a-sky>
