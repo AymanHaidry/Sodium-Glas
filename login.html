@@ -44,7 +44,22 @@ button:active,.ghost:active,.primary:active,.secondary:active,.add:active,.save:
 ::selection{background:rgba(117,232,255,.32);color:#fff}
 @media(max-width:640px){.bar,.top,.topline{backdrop-filter:blur(24px) saturate(165%)!important;-webkit-backdrop-filter:blur(24px) saturate(165%)!important}.card,.panel,.dialog,.frame{backdrop-filter:blur(22px) saturate(160%)!important}}
 @media(prefers-reduced-motion:reduce){.card,.tile,.object-card,.studio-object,button{transition:none!important}}
-</style></head><body><canvas id="glas-universe" aria-hidden="true"></canvas><main class="shell"><div class="brand"><span class="orb"></span><span>SKEYEDIER <em>Glas</em></span></div><div class="eyebrow">Beyond the ordinary</div><h1 class="title" id="heading">Somewhere<br>beautiful awaits.</h1><p class="sub" id="sub">Enter your own quiet corner of the universe. A place for everything worth keeping.</p>
+</style>
+<style id="glas-performance-hotfix">
+/* Performance hotfix: keep the glass aesthetic, remove continuous GPU-heavy effects. */
+html,body{background-color:#080b1b!important}
+body:before{animation:none!important;transform:none!important;filter:none!important;background:radial-gradient(ellipse at 22% 18%,rgba(70,91,170,.22),transparent 48%),radial-gradient(ellipse at 78% 78%,rgba(94,62,130,.16),transparent 46%)!important}
+body:after{animation:none!important}
+.ambient,#glas-universe{display:none!important}
+*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}
+.bar,.top,.topline,.card,.panel,.dialog,.frame,.glass,.identity,.section,.stat,.empty,.preview,.modal,.editor,.tile,.object-card,.studio-object,.searchbox,.search-results,.session-row,.file-row,.activity-event,.deleted-row,.passport-card,.ownership-card,.profile-card,.account-card,.shell{
+ -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
+ backdrop-filter:blur(12px) saturate(125%)!important;
+}
+input,textarea,select{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+.card,.tile,.object-card,.studio-object,button,a{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease!important}
+</style>
+</head><body></canvas><main class="shell"><div class="brand"><span class="orb"></span><span>SKEYEDIER <em>Glas</em></span></div><div class="eyebrow">Beyond the ordinary</div><h1 class="title" id="heading">Somewhere<br>beautiful awaits.</h1><p class="sub" id="sub">Enter your own quiet corner of the universe. A place for everything worth keeping.</p>
 <div class="tabs"><button class="active" id="signInTab" type="button">Sign in</button><button id="createTab" type="button">Create account</button></div>
 <div class="method" id="method"><button class="active" id="codeMethod" type="button">Email code</button><button id="confirmMethod" type="button">Email confirmation</button></div>
 <form id="authForm"><div class="field hidden" id="nameWrap"><label for="displayName">YOUR NAME</label><input id="displayName" autocomplete="name" maxlength="50" placeholder="What should we call you?"></div>
@@ -70,24 +85,4 @@ if(awaitingCode&&!result.error){location.replace('index.html');return;}
 if(result?.data?.session)location.replace('index.html');
 });
 render();
-</script><script>
-(()=>{'use strict';
-const canvas=document.getElementById('glas-universe');if(!canvas)return;
-const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
-const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let w=0,h=0,dpr=1,raf=0,last=0,stars=[],shooters=[],nextShower=performance.now()+9000;
-const rand=(a,b)=>a+Math.random()*(b-a);
-function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(105,Math.max(38,Math.round(w*h/14500)));stars=Array.from({length:count},()=>({x:rand(0,w),y:rand(0,h),r:rand(.35,1.45),a:rand(.16,.68),v:rand(.035,.16),phase:rand(0,6.28),hue:Math.random()<.55?190:255}));}
-function shoot(){const fromLeft=Math.random()<.5;shooters.push({x:fromLeft?rand(-w*.12,w*.45):rand(w*.55,w*1.12),y:rand(-h*.1,h*.35),vx:rand(5.5,8.5),vy:rand(2.2,4.2),life:0,max:rand(38,58),len:rand(85,145),alpha:rand(.5,.85)});}
-function draw(t){const dt=Math.min(2,(t-last)/16.67||1);last=t;ctx.clearRect(0,0,w,h);
-const px=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--glas-shift-x'))||0,py=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--glas-shift-y'))||0;
-for(const s of stars){if(!reduced){s.phase+=.006*dt;s.y+=s.v*dt;if(s.y>h+3){s.y=-3;s.x=rand(0,w)}}const pulse=reduced?1:.72+.28*Math.sin(s.phase);ctx.beginPath();ctx.fillStyle='hsla('+s.hue+',95%,88%,'+(s.a*pulse)+')';ctx.arc(s.x+px*.05,s.y+py*.05,s.r,0,Math.PI*2);ctx.fill();if(s.r>1.15){ctx.beginPath();ctx.strokeStyle='rgba(190,224,255,'+(s.a*.24*pulse)+')';ctx.lineWidth=.5;ctx.moveTo(s.x-3,s.y);ctx.lineTo(s.x+3,s.y);ctx.moveTo(s.x,s.y-3);ctx.lineTo(s.x,s.y+3);ctx.stroke();}}
-if(!reduced){if(t>nextShower){shoot();nextShower=t+rand(11000,22000)}shooters=shooters.filter(s=>s.life<s.max);for(const s of shooters){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life+=dt;const fade=Math.min(1,s.life/7,(s.max-s.life)/12)*s.alpha;const g=ctx.createLinearGradient(s.x-s.vx*s.len/8,s.y-s.vy*s.len/8,s.x,s.y);g.addColorStop(0,'rgba(137,197,255,0)');g.addColorStop(.72,'rgba(166,213,255,'+(fade*.22)+')');g.addColorStop(1,'rgba(255,255,255,'+fade+')');ctx.strokeStyle=g;ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(s.x-s.vx*s.len/8,s.y-s.vy*s.len/8);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+fade+')';ctx.arc(s.x,s.y,1.35,0,Math.PI*2);ctx.fill();}}
-if(!reduced)raf=requestAnimationFrame(draw);
-}
-resize();if(!reduced)raf=requestAnimationFrame(draw);else draw(0);
-window.addEventListener('resize',resize,{passive:true});
-let move=0;window.addEventListener('pointermove',e=>{if(reduced||e.pointerType==='touch')return;if(move)cancelAnimationFrame(move);move=requestAnimationFrame(()=>{const x=(e.clientX/w-.5)*12,y=(e.clientY/h-.5)*12;document.documentElement.style.setProperty('--glas-shift-x',x.toFixed(2)+'px');document.documentElement.style.setProperty('--glas-shift-y',y.toFixed(2)+'px')})},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf)}else if(!reduced){last=performance.now();raf=requestAnimationFrame(draw)}});
-})();
 </script></body></html>
