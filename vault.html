@@ -50,7 +50,39 @@
 body{background-image:radial-gradient(ellipse at 13% 16%,rgba(42,112,255,.42),transparent 36%),radial-gradient(ellipse at 84% 18%,rgba(184,72,255,.34),transparent 34%),radial-gradient(ellipse at 58% 91%,rgba(0,213,219,.27),transparent 39%),radial-gradient(ellipse at 48% 48%,#17234b 0%,#090d21 66%,#060817 100%)!important;background-size:135% 135%!important;animation:glasColorDrift 26s ease-in-out infinite alternate}
 @keyframes glasColorDrift{0%{background-position:0% 0%;filter:saturate(1.05)}50%{background-position:65% 35%;filter:saturate(1.32)}100%{background-position:100% 80%;filter:saturate(1.18)}}
 @media(prefers-reduced-motion:reduce){body{animation:none!important}}
-</style></head><body><div class="ambient"></div><div class="shell">
+</style><style>
+/* LIVING UNIVERSE / FULL GLASS SYSTEM — experimental branch */
+:root{--glas-cyan:117,232,255;--glas-violet:174,137,255;--glas-blue:105,151,255;--glas-shift-x:0px;--glas-shift-y:0px}
+html{background:#070a18}
+body{isolation:isolate;background-color:#080b1c!important}
+body:before{transform:translate3d(calc(var(--glas-shift-x)*-.22),calc(var(--glas-shift-y)*-.22),0) scale(1.08);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#glas-universe{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.92}
+.bar,.top,.topline,.card,.panel,.dialog,.frame,.glass,.identity,.section,.stat,.empty,.preview,.modal,.editor,.tile,.object-card,.studio-object,.searchbox,.search-results,.session-row,.file-row,.activity-event,.deleted-row,.passport-card,.ownership-card,.profile-card,.account-card{
+  background-color:rgba(20,27,54,.36)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 42%,rgba(120,163,255,.055))!important;
+  border:1px solid rgba(220,239,255,.23)!important;
+  border-top-color:rgba(255,255,255,.38)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.055),0 0 34px rgba(91,167,255,.055)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(175%) contrast(108%)!important;
+  backdrop-filter:blur(30px) saturate(175%) contrast(108%)!important;
+}
+.bar,.top,.topline{background-color:rgba(15,22,48,.52)!important;border-color:rgba(224,244,255,.3)!important}
+.card,.tile,.object-card,.studio-object{position:relative;overflow:hidden;isolation:isolate;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s!important}
+.card:before,.tile:before,.object-card:before,.studio-object:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 8% 0%,rgba(145,224,255,.16),transparent 46%),radial-gradient(ellipse at 100% 100%,rgba(177,139,255,.13),transparent 48%),linear-gradient(115deg,rgba(255,255,255,.07),transparent 38%);opacity:.95}
+.card>* ,.tile>* ,.object-card>* ,.studio-object>*{position:relative;z-index:1}
+.card:hover,.tile:hover,.object-card:hover,.studio-object:hover{transform:translateY(-5px);border-color:rgba(180,231,255,.55)!important;box-shadow:0 30px 78px rgba(0,0,0,.43),0 0 38px rgba(117,205,255,.12),inset 0 1px rgba(255,255,255,.4)!important}
+button,a,.ghost,.primary,.secondary,.add,.save,.actions button,.actions a{ -webkit-tap-highlight-color:transparent}
+input,textarea,select{background:rgba(7,13,32,.42)!important;border-color:rgba(220,239,255,.25)!important;box-shadow:inset 0 1px 9px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(16px) saturate(150%)}
+button,.ghost,.primary,.secondary,.add,.save,.actions button,.actions a{box-shadow:inset 0 1px rgba(255,255,255,.28),0 7px 20px rgba(0,0,0,.16);transition:transform .22s,border-color .22s,box-shadow .22s,filter .22s}
+button:hover,.ghost:hover,.primary:hover,.secondary:hover,.add:hover,.save:hover,.actions button:hover,.actions a:hover{filter:brightness(1.12);box-shadow:inset 0 1px rgba(255,255,255,.42),0 9px 26px rgba(0,0,0,.24),0 0 22px rgba(113,211,255,.12)}
+button:active,.ghost:active,.primary:active,.secondary:active,.add:active,.save:active{transform:translateY(1px) scale(.985)}
+.preview{background:radial-gradient(ellipse at 50% 30%,rgba(107,157,255,.3),rgba(12,19,43,.28))!important}
+.modal,.editor{background:rgba(3,7,20,.46)!important;backdrop-filter:blur(24px) saturate(140%)}
+.dialog,.panel{background:linear-gradient(145deg,rgba(49,66,112,.68),rgba(13,20,45,.72))!important}
+::selection{background:rgba(117,232,255,.32);color:#fff}
+@media(max-width:640px){.bar,.top,.topline{backdrop-filter:blur(24px) saturate(165%)!important;-webkit-backdrop-filter:blur(24px) saturate(165%)!important}.card,.panel,.dialog,.frame{backdrop-filter:blur(22px) saturate(160%)!important}}
+@media(prefers-reduced-motion:reduce){.card,.tile,.object-card,.studio-object,button{transition:none!important}}
+</style></head><body><canvas id="glas-universe" aria-hidden="true"></canvas><div class="ambient"></div><div class="shell">
 <aside class="sidebar"><div class="brand"><span class="orb"></span><strong>SKEYEDIER <em>Glas</em></strong></div><div class="section-label">Your observatory</div><nav class="nav" id="nav">
 <button class="active" data-view="passport"><span class="glyph">✧</span>Glas Passport</button>
 <button data-view="timeline"><span class="glyph">◷</span>Plot Timeline</button>
@@ -89,4 +121,24 @@ $('searchButton').onclick=runSearch;$('searchInput').addEventListener('keydown',
 async function loadSessions(){const root=$('sessionList');root.innerHTML='<div class="empty">Checking sessions…</div>';const {data,error}=await db.rpc('get_my_sessions');if(error){root.innerHTML='<div class="empty">Session list unavailable: '+esc(error.message)+'</div>';return;}if(!data?.length){root.innerHTML='<div class="empty">No active sessions were returned. Refresh to check again.</div>';return;}root.replaceChildren();data.forEach(s=>{const row=document.createElement('article');row.className='glass sessionrow';const main=document.createElement('div');main.className='rowmain';const title=document.createElement('strong');title.textContent=s.is_current?'This device · Current session':'Other device';const ua=document.createElement('small');ua.className='device';ua.textContent=s.user_agent||'Browser session · Device details unavailable';const when=document.createElement('small');when.textContent='LAST REFRESHED '+date(s.refreshed_at||s.updated_at||s.created_at);main.append(title,ua,when);const badge=document.createElement('span');badge.className='tiny';badge.textContent=s.is_current?'ACTIVE HERE':'ACTIVE';row.append(main,badge);root.append(row);});}
 $('refreshSessions').onclick=loadSessions;$('signOutOthers').onclick=async()=>{if(!confirm('Sign out every other device and browser, keeping this session active?'))return;const {error}=await db.auth.signOut({scope:'others'});if(error){alert(error.message);return;}loadSessions();alert('Other sessions have been revoked.');};$('signOutCurrent').onclick=async()=>{await db.auth.signOut({scope:'local'});location.replace('login.html');};
 start();
+</script><script>
+(()=>{'use strict';
+const canvas=document.getElementById('glas-universe');if(!canvas)return;
+const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w=0,h=0,dpr=1,raf=0,last=0,stars=[],shooters=[],nextShower=performance.now()+9000;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(105,Math.max(38,Math.round(w*h/14500)));stars=Array.from({length:count},()=>({x:rand(0,w),y:rand(0,h),r:rand(.35,1.45),a:rand(.16,.68),v:rand(.035,.16),phase:rand(0,6.28),hue:Math.random()<.55?190:255}));}
+function shoot(){const fromLeft=Math.random()<.5;shooters.push({x:fromLeft?rand(-w*.12,w*.45):rand(w*.55,w*1.12),y:rand(-h*.1,h*.35),vx:rand(5.5,8.5),vy:rand(2.2,4.2),life:0,max:rand(38,58),len:rand(85,145),alpha:rand(.5,.85)});}
+function draw(t){const dt=Math.min(2,(t-last)/16.67||1);last=t;ctx.clearRect(0,0,w,h);
+const px=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--glas-shift-x'))||0,py=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--glas-shift-y'))||0;
+for(const s of stars){if(!reduced){s.phase+=.006*dt;s.y+=s.v*dt;if(s.y>h+3){s.y=-3;s.x=rand(0,w)}}const pulse=reduced?1:.72+.28*Math.sin(s.phase);ctx.beginPath();ctx.fillStyle='hsla('+s.hue+',95%,88%,'+(s.a*pulse)+')';ctx.arc(s.x+px*.05,s.y+py*.05,s.r,0,Math.PI*2);ctx.fill();if(s.r>1.15){ctx.beginPath();ctx.strokeStyle='rgba(190,224,255,'+(s.a*.24*pulse)+')';ctx.lineWidth=.5;ctx.moveTo(s.x-3,s.y);ctx.lineTo(s.x+3,s.y);ctx.moveTo(s.x,s.y-3);ctx.lineTo(s.x,s.y+3);ctx.stroke();}}
+if(!reduced){if(t>nextShower){shoot();nextShower=t+rand(11000,22000)}shooters=shooters.filter(s=>s.life<s.max);for(const s of shooters){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life+=dt;const fade=Math.min(1,s.life/7,(s.max-s.life)/12)*s.alpha;const g=ctx.createLinearGradient(s.x-s.vx*s.len/8,s.y-s.vy*s.len/8,s.x,s.y);g.addColorStop(0,'rgba(137,197,255,0)');g.addColorStop(.72,'rgba(166,213,255,'+(fade*.22)+')');g.addColorStop(1,'rgba(255,255,255,'+fade+')');ctx.strokeStyle=g;ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(s.x-s.vx*s.len/8,s.y-s.vy*s.len/8);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+fade+')';ctx.arc(s.x,s.y,1.35,0,Math.PI*2);ctx.fill();}}
+if(!reduced)raf=requestAnimationFrame(draw);
+}
+resize();if(!reduced)raf=requestAnimationFrame(draw);else draw(0);
+window.addEventListener('resize',resize,{passive:true});
+let move=0;window.addEventListener('pointermove',e=>{if(reduced||e.pointerType==='touch')return;if(move)cancelAnimationFrame(move);move=requestAnimationFrame(()=>{const x=(e.clientX/w-.5)*12,y=(e.clientY/h-.5)*12;document.documentElement.style.setProperty('--glas-shift-x',x.toFixed(2)+'px');document.documentElement.style.setProperty('--glas-shift-y',y.toFixed(2)+'px')})},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf)}else if(!reduced){last=performance.now();raf=requestAnimationFrame(draw)}});
+})();
 </script></body></html>
