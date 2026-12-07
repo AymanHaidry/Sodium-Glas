@@ -10,8 +10,10 @@ A personal cosmos for collecting ideas, memories and files. Each account has a S
 - **Privacy:** objects are private by default and can be shared individually. Public profile cards are separately controlled.
 - **Second plot unlock:** a second plot becomes claimable after either 12 collection items or 26 attached files. Each account can own at most two plots.
 - **Profile cards:** custom display name, biography, avatar, cover image, accent, atmosphere, typography, links and public visibility.
-- **Ownership cards:** each claimed plot automatically appears as an ownership card on the user's profile.
-- **Account identity:** a database trigger assigns each new account a unique SKYD-XXXX public ID.
+- **Ownership cards:** premium foil-lit ownership cards, downloadable as shareable PNGs; every account also receives a membership card.
+- **Glas Studio:** a downloadable Glas Passport with plot ownership history, Plot Timeline, Recently Deleted with a 30-day restore window, Storage Observatory, Universal Search and session management.
+- **Account centre:** email/password controls, data export, account deletion and a shortcut to device sessions.
+- **Account identity:** a database trigger assigns each new account a unique SKYD-XXXX public ID and backfills older accounts.
 
 ## Stack
 
@@ -26,12 +28,15 @@ A personal cosmos for collecting ideas, memories and files. Each account has a S
 - plots: 400 claimable spaces, ownership and plot appearance.
 - items: collection objects, text metadata and item-level privacy.
 - item_assets: one-to-many file attachments per object.
+- activity_events: owner-only event history for plot claims/renames, object creation/renames/privacy, uploads, deletion and restoration.
+
+Items use a `deleted_at` timestamp for recoverable deletion. Session listings are exposed through an owner-scoped `get_my_sessions()` function; the client can revoke all other sessions while preserving the current one.
 
 Database triggers create a profile for every new Auth user and enforce the second-plot unlock. RLS protects profiles, plots, items and attachments. Storage access is checked against the corresponding private/shared item or public profile.
 
 ## Authentication setup
 
-The app offers password + email confirmation, passwordless email-code sign-up, and email-code sign-in.
+The login portal defaults to password sign-in and email-confirmation signup. The email-code selector is hidden for now; its code path remains in the source for possible reactivation. Forgot-password sends a recovery link.
 
 1. In Supabase Auth, set the Site URL to https://skeyedierglas.vercel.app and add it to the allowed redirect URLs.
 2. To deliver numeric OTPs, set the relevant Auth email template to include the Supabase token variable {{ .Token }}. A link-only template will not display the six-digit code expected by the app.
