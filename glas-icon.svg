@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <radialGradient id="g" cx="28%" cy="22%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".1" stop-color="#e5fbff"/><stop offset=".32" stop-color="#a8d8ff"/><stop offset=".58" stop-color="#9b83ed"/><stop offset=".82" stop-color="#394b91"/><stop offset="1" stop-color="#111a3b"/></radialGradient>
+ <radialGradient id="shine" cx="25%" cy="18%" r="55%"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="32" cy="32" r="27" fill="none" stroke="#9cecff" stroke-opacity=".45" stroke-width="1.2"/>
+<circle cx="32" cy="32" r="22" fill="url(#g)" filter="url(#glow)"/>
+<ellipse cx="25" cy="20" rx="13" ry="9" fill="url(#shine)"/>
+<path d="M13 37c9 10 28 13 39-1" fill="none" stroke="#e6faff" stroke-opacity=".48" stroke-width="1.3"/>
+<circle cx="32" cy="32" r="3" fill="#fff" fill-opacity=".8"/>
+</svg>
