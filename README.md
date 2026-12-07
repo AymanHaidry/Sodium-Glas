@@ -31,7 +31,7 @@ Storage bucket `vault-assets` is private. Storage policies allow users to manage
 
 1. Enable Email sign-in in Supabase Auth.
 2. Configure the site URL and redirect URLs for the deployed Vercel domain.
-3. For reliable confirmation emails at scale, configure a custom SMTP provider. Supabase's default email service is rate-limited.
+3. Set the Supabase Auth **Site URL** to `https://skeyedierglas.vercel.app` and add that same URL to the allowed Redirect URLs. The signup flow redirects confirmation back to this domain.\n4. For reliable confirmation emails at scale, configure a custom SMTP provider. Supabase's default email service is rate-limited.
 4. Deploy this repository to Vercel. No server-side secret is required by the static client.
 
 ## Storage and limits
