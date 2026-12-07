@@ -1,131 +1,38 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <link rel="icon" type="image/png" href="Screenshot 2025-11-07 203000.png">
-    <title>Sodium Glas | Vault</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root { --bg: #000; --neon: #cbefff; }
-        body { 
-            margin: 0; font-family: 'Candara Light', sans-serif; color: #fff; 
-            background: radial-gradient(circle at top, #00043e, #000); min-height: 100vh;
-        }
-        .system-bar {
-            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 40px;
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 1000; box-sizing: border-box;
-        }
-        .object-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; padding: 120px 50px 50px; }
-        .obj-card { 
-            background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border-radius: 30px; 
-            border: 1px solid rgba(203,239,255,0.1); padding: 25px; position: relative;
-        }
-        .preview-box { height: 180px; border-radius: 20px; background: #000; margin-bottom: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-        .preview-box img { width: 100%; height: 100%; object-fit: cover; }
-        .info b { color: var(--neon); font-size: 0.8em; letter-spacing: 1px; }
-        .info p { margin: 8px 0; font-size: 0.9em; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
-        .btn-group button { padding: 10px; border-radius: 10px; cursor: pointer; font-family: 'Candara Light'; font-weight: bold; border: none;}
-        .del-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,0,0,0.2); color: #ff4444; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; border: none;}
-        
-        #editBox { 
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: #06162e; border: 1px solid var(--neon); padding: 40px; border-radius: 30px; display: none; z-index: 2000; width: 380px;
-        }
-        input, textarea { width: 100%; padding: 12px; margin: 8px 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(203,239,255,0.2); color: #fff; border-radius: 10px; box-sizing: border-box; }
-    </style>
-</head>
-<body>
-    <div class="system-bar">
-        <h2 style="font-weight:100; letter-spacing:5px; margin:0;">VAULT <span id="slotLabel"></span></h2>
-        <button class="logout-btn" onclick="location.href='index.html'" style="background:transparent; color:#cbefff; border:1px solid #cbefff; padding:5px 15px; border-radius:20px; cursor:pointer">BACK</button>
-    </div>
-
-    <div class="object-tray" id="tray"></div>
-
-    <div id="editBox">
-        <h2 style="font-weight:100; color:var(--neon); margin-top:0;">CURATE</h2>
-        <input type="text" id="objName" placeholder="Artifact Name">
-        <input type="text" id="objAge" placeholder="Estimated Age (e.g. 2000 BC)">
-        <input type="text" id="objFound" placeholder="Found Location">
-        <textarea id="objDesc" placeholder="Description..." rows="3"></textarea>
-        <input type="file" id="fileInp">
-        <button onclick="saveObject()" style="background:var(--neon); width:100%; padding:15px; border-radius:12px; font-weight:bold; cursor:pointer; margin-top:10px;">STORE IN VAULT</button>
-        <button onclick="document.getElementById('editBox').style.display='none'" style="background:transparent; color:#fff; border:none; width:100%; margin-top:10px; cursor:pointer;">CANCEL</button>
-    </div>
-
-    <script>
-        const _supabase = supabase.createClient('https://umyynnesolilokzetade.supabase.co', 'sb_publishable_7Ry0VfCXyP_gumhjyLTdQg_6UKuCLSy');
-        const params = new URLSearchParams(window.location.search);
-        const slot = params.get('slot');
-        const isAdmin = params.get('edit') === 'true';
-        let museumData = { objects: [] };
-
-        async function loadMuseum() {
-            const { data } = await _supabase.from('museums').select('*').eq('slot_id', slot).single();
-            if (data) { museumData = data; render(); }
-            else if (isAdmin) render(); 
-        }
-
-        function render() {
-            const tray = document.getElementById('tray');
-            tray.innerHTML = "";
-            museumData.objects.forEach((obj, i) => {
-                const card = document.createElement('div');
-                card.className = "obj-card";
-                card.innerHTML = `
-                    ${isAdmin ? `<button class="del-btn" onclick="deleteObj(${i})">×</button>` : ''}
-                    <div class="preview-box"><img src="${obj.url}"></div>
-                    <div class="info">
-                        <p><b>NAME:</b> ${obj.name}</p>
-                        <p><b>AGE:</b> ${obj.age}</p>
-                        <p><b>ORIGIN:</b> ${obj.found}</p>
-                        <p style="font-size:0.7em; opacity:0.6">${obj.desc}</p>
-                    </div>
-                    <div class="btn-group">
-                        <button style="background:#cbefff" onclick="window.open('${obj.url}')">VIEW</button>
-                        <button style="border:1px solid #cbefff; color:#cbefff; background:transparent" onclick="download('${obj.url}', '${obj.name}')">Download</button>
-                    </div>
-                `;
-                tray.appendChild(card);
-            });
-            if(isAdmin) {
-                const add = document.createElement('div');
-                add.className = "obj-card"; add.style.display="flex"; add.style.alignItems="center"; add.style.justifyContent="center"; add.style.border="1px dashed #cbefff"; add.style.cursor="pointer";
-                add.innerHTML = "<h2>+ ADD</h2>";
-                add.onclick = () => document.getElementById('editBox').style.display = 'block';
-                tray.appendChild(add);
-            }
-        }
-
-        async function saveObject() {
-            const file = document.getElementById('fileInp').files[0];
-            const fileName = `${Date.now()}_${file.name}`;
-            await _supabase.storage.from('vault-assets').upload(fileName, file);
-            const { data: { publicUrl } } = _supabase.storage.from('vault-assets').getPublicUrl(fileName);
-
-            const newObj = {
-                name: document.getElementById('objName').value,
-                age: document.getElementById('objAge').value,
-                found: document.getElementById('objFound').value,
-                desc: document.getElementById('objDesc').value,
-                url: publicUrl
-            };
-
-            museumData.objects.push(newObj);
-            await _supabase.from('museums').upsert({ slot_id: slot, objects: museumData.objects, owner_uid: localStorage.getItem('sodium_uid') });
-            location.reload();
-        }
-
-        async function deleteObj(i) {
-            museumData.objects.splice(i, 1);
-            await _supabase.from('museums').update({ objects: museumData.objects }).eq('slot_id', slot);
-            render();
-        }
-
-        loadMuseum();
-    </script>
-</body>
-</html>
-
-
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b1b"><title>Skeyedier Glas — Collection</title><link rel="icon" type="image/png" href="Screenshot 2025-11-07 203000.png"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--ink:#f3f5ff;--muted:#a3abc7;--line:#c8d4ff25;--aqua:#a9e8f4;--lilac:#c7b8ff}*{box-sizing:border-box}body{margin:0;min-height:100svh;color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 12% 6%,#243365 0,transparent 36%),radial-gradient(ellipse at 88% 78%,#432b60 0,transparent 36%),linear-gradient(150deg,#070a18,#111a32 58%,#080a18);background-attachment:fixed}.bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px clamp(18px,5vw,54px);border-bottom:1px solid var(--line);background:#080d20c9;backdrop-filter:blur(22px)}.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;font-weight:650}.orb{width:27px;height:27px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#b9edff 15%,#9d9cfb 45%,#414b8c 78%);box-shadow:0 0 22px #a8c9ff88}.back{border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#ffffff08;color:var(--ink);cursor:pointer;font:inherit}.wrap{max-width:1100px;margin:auto;padding:clamp(28px,5vw,54px) clamp(18px,5vw,40px) 80px}.eyebrow{color:var(--aqua);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.heading{font-size:clamp(32px,6vw,48px);letter-spacing:-.055em;font-weight:520;line-height:1.05;margin:9px 0}.desc{color:var(--muted);margin:0;max-width:620px}.tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:32px 0 18px;flex-wrap:wrap}.count{color:var(--muted);font-size:12px}.add{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(110deg,#a9e8f4,#c7b8ff);color:#11152b;font-weight:650;cursor:pointer}.add:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}.card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#ffffff0b,#ffffff02),#0a1026b8;backdrop-filter:blur(18px);box-shadow:0 18px 55px #02040e45;overflow:hidden}.preview{height:165px;border-radius:14px;background:radial-gradient(circle at 50% 35%,#34416b,#10182f 70%);display:grid;place-items:center;overflow:hidden;margin-bottom:15px}.preview img{width:100%;height:100%;object-fit:cover}.filemark{font-size:32px;color:#c4d5ff}.name{font-size:18px;font-weight:560;letter-spacing:-.025em;margin:0 0 8px;overflow-wrap:anywhere}.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-bottom:10px}.privacy{padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:#c8d7ff}.description{color:#c1c8dd;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:8px;margin-top:14px}.actions a,.actions button{flex:1;text-align:center;text-decoration:none;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#ffffff08;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}.actions .danger{color:#ffbdbd}.empty{grid-column:1/-1;text-align:center;padding:54px 20px;border:1px dashed #c8d4ff40;border-radius:22px;color:var(--muted)}.empty strong{display:block;color:var(--ink);font-size:17px;font-weight:550;margin-bottom:6px}.editor{display:none;position:fixed;inset:0;z-index:5;place-items:center;padding:16px;background:#030615c9;backdrop-filter:blur(12px)}.panel{width:min(100%,500px);max-height:min(92svh,760px);overflow:auto;padding:25px;border:1px solid #c8d4ff35;border-radius:23px;background:linear-gradient(145deg,#202b50,#0d132c);box-shadow:0 30px 100px #000b}.panel h2{margin:0 0 5px;font-size:24px;font-weight:550}.panel>p{margin:0 0 20px;color:var(--muted);font-size:12px}.field{margin:13px 0}.field label{display:block;color:#c3cbe2;font-size:11px;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px 13px;background:#080d20a8;color:var(--ink);font:inherit;outline:none}.field input:focus,.field textarea:focus{border-color:#a9e8f4}.field textarea{resize:vertical}.file{font-size:12px}.privacy-row{display:flex;align-items:flex-start;gap:10px;color:#d4d9eb;font-size:12px;margin:15px 0}.privacy-row input{accent-color:#b7dff6;margin-top:3px}.save{width:100%;border:0;border-radius:11px;padding:13px;background:linear-gradient(110deg,#a9e8f4,#c7b8ff);color:#11152b;font-weight:650;cursor:pointer}.cancel{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);cursor:pointer;font:inherit}.status{color:#ffbdbd;font-size:12px;min-height:20px;margin-top:10px}.note{font-size:11px;color:#8992ae;margin-top:26px}
+@media(max-width:560px){.bar{padding:14px 16px}.brand{font-size:10px}.tools{align-items:flex-start}.add{width:100%}.preview{height:145px}}
+</style></head><body>
+<header class="bar"><div class="brand"><span class="orb"></span>SKEYEDIER GLAS <span style="color:#8893b7">/ COLLECTION</span></div><button class="back" id="back">← Spaces</button></header>
+<main class="wrap"><div class="eyebrow" id="slotLabel">A space in your universe</div><h1 class="heading" id="title">Your collection.</h1><p class="desc" id="intro">A home for the things you choose to keep.</p>
+<div class="tools"><div class="count" id="count">Loading collection…</div><button class="add" id="add" hidden>＋ Add something</button></div><section class="grid" id="items" aria-live="polite"></section><p class="note">Items are private by default. Turn off privacy only when you want an item to be visible to others. There is no seven-item app limit; actual file storage is subject to your storage provider's quota.</p></main>
+<div class="editor" id="editor"><form class="panel" id="itemForm"><h2>Give it a place.</h2><p>Add a memory, a note, a file — whatever belongs here.</p>
+<div class="field"><label for="itemName">NAME</label><input id="itemName" maxlength="120" required placeholder="A name for this item"></div>
+<div class="field"><label for="itemAge">DATE / AGE <span style="opacity:.55">(OPTIONAL)</span></label><input id="itemAge" maxlength="100" placeholder="When is it from?"></div>
+<div class="field"><label for="itemFound">ORIGIN <span style="opacity:.55">(OPTIONAL)</span></label><input id="itemFound" maxlength="160" placeholder="Where did it come from?"></div>
+<div class="field"><label for="itemDesc">NOTE</label><textarea id="itemDesc" rows="3" maxlength="5000" placeholder="Add a little context…"></textarea></div>
+<div class="field"><label for="file">FILE <span style="opacity:.55">(OPTIONAL)</span></label><input class="file" id="file" type="file"></div>
+<label class="privacy-row"><input id="private" type="checkbox" checked><span><strong>Keep this private</strong><br><span style="color:#9fa8c5">Only you can see this item. Uncheck to share it with everyone.</span></span></label>
+<button class="save" id="save" type="submit">Save to my collection</button><div class="status" id="status" role="status"></div><button class="cancel" type="button" id="cancel">Cancel</button></form></div>
+<script>
+const SUPABASE_URL='https://kzxnkijlhygejcnxrcut.supabase.co',SUPABASE_KEY='sb_publishable_tY7FVMvGgte-oEzc_AfJCg_DfZp5THt';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id),slot=new URLSearchParams(location.search).get('slot');let user=null,isOwner=false,items=[];
+const esc=s=>String(s??'');
+function openEditor(){$('status').textContent='';$('editor').style.display='grid';}
+function closeEditor(){$('editor').style.display='none';$('itemForm').reset();$('private').checked=true;}
+$('cancel').onclick=closeEditor;$('editor').addEventListener('click',e=>{if(e.target===$('editor'))closeEditor();});$('add').onclick=openEditor;$('back').onclick=()=>location.href='index.html';
+async function start(){if(!slot){location.replace('index.html');return;}const auth=await db.auth.getUser();user=auth.data.user;if(!user){location.replace('login.html');return;}$('slotLabel').textContent='SPACE / '+slot;const p=await db.from('plots').select('owner_id').eq('slot_id',slot).maybeSingle();if(p.error||!p.data){$('count').textContent='This space could not be found.';return;}isOwner=p.data.owner_id===user.id;$('title').textContent=isOwner?'Your collection.':'A shared collection.';$('intro').textContent=isOwner?'Keep your notes, memories and files together. Every item can have its own privacy setting.':'Only the items the owner has chosen to share appear here.';$('add').hidden=!isOwner;await loadItems();}
+async function loadItems(){ $('count').textContent='Loading…';const {data,error}=await db.from('items').select('id,owner_id,name,age,found,description,storage_path,is_private,created_at').eq('slot_id',slot).order('created_at',{ascending:false});if(error){$('count').textContent='Could not load items: '+error.message;return;}items=data||[];$('count').textContent=items.length+' '+(items.length===1?'item':'items')+(isOwner?' · private items are visible only to you':' · shared by the owner');render();}
+async function render(){const root=$('items');root.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';const strong=document.createElement('strong');strong.textContent=isOwner?'A little space for something meaningful.':'Nothing shared here yet.';empty.append(strong,document.createTextNode(isOwner?'Add your first item whenever you are ready.':'The owner has not shared any items.'));root.append(empty);return;}
+for(const item of items){const card=document.createElement('article');card.className='card';const preview=document.createElement('div');preview.className='preview';if(item.storage_path){const {data}=await db.storage.from('vault-assets').createSignedUrl(item.storage_path,3600);if(data?.signedUrl){const img=document.createElement('img');img.src=data.signedUrl;img.alt=item.name;img.loading='lazy';preview.append(img);}else{const mark=document.createElement('span');mark.className='filemark';mark.textContent='◇';preview.append(mark);}}else{const mark=document.createElement('span');mark.className='filemark';mark.textContent='✧';preview.append(mark);}
+const title=document.createElement('h2');title.className='name';title.textContent=item.name;const meta=document.createElement('div');meta.className='meta';if(item.age)meta.append(document.createTextNode(item.age));if(item.found){const sep=document.createElement('span');sep.textContent='·';meta.append(sep,document.createTextNode(item.found));}const privacy=document.createElement('span');privacy.className='privacy';privacy.textContent=item.is_private?'Private':'Shared';meta.append(privacy);const desc=document.createElement('p');desc.className='description';desc.textContent=item.description||'';
+card.append(preview,title,meta,desc);
+if(item.storage_path){const actions=document.createElement('div');actions.className='actions';const {data}=await db.storage.from('vault-assets').createSignedUrl(item.storage_path,3600);if(data?.signedUrl){const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener';a.textContent='Open file';actions.append(a);const d=document.createElement('a');d.href=data.signedUrl;d.download=item.name;d.textContent='Download';actions.append(d);}if(isOwner){const toggle=document.createElement('button');toggle.textContent=item.is_private?'Share item':'Make private';toggle.onclick=()=>togglePrivacy(item);actions.append(toggle);const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>deleteItem(item);actions.append(del);}card.append(actions);}else if(isOwner){const actions=document.createElement('div');actions.className='actions';const toggle=document.createElement('button');toggle.textContent=item.is_private?'Share item':'Make private';toggle.onclick=()=>togglePrivacy(item);const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>deleteItem(item);actions.append(toggle,del);card.append(actions);}root.append(card);}}
+async function saveItem(e){e.preventDefault();if(!isOwner)return;const button=$('save'),file=$('file').files[0];button.disabled=true;button.textContent='Saving…';$('status').textContent='';let path=null;const id=crypto.randomUUID();if(file){path=user.id+'/'+id+'/'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('vault-assets').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(up.error){$('status').textContent=up.error.message;button.disabled=false;button.textContent='Save to my collection';return;}}
+const payload={id,owner_id:user.id,slot_id:slot,name:$('itemName').value.trim(),age:$('itemAge').value.trim(),found:$('itemFound').value.trim(),description:$('itemDesc').value.trim(),storage_path:path,is_private:$('private').checked};
+const {error}=await db.from('items').insert(payload);if(error){if(path)await db.storage.from('vault-assets').remove([path]);$('status').textContent=error.message;button.disabled=false;button.textContent='Save to my collection';return;}button.disabled=false;button.textContent='Save to my collection';closeEditor();await loadItems();}
+async function togglePrivacy(item){const {error}=await db.from('items').update({is_private:!item.is_private,updated_at:new Date().toISOString()}).eq('id',item.id);if(error){alert(error.message);return;}await loadItems();}
+async function deleteItem(item){if(!confirm('Delete “'+item.name+'” from this collection?'))return;const {error}=await db.from('items').delete().eq('id',item.id);if(error){alert(error.message);return;}if(item.storage_path)await db.storage.from('vault-assets').remove([item.storage_path]);await loadItems();}
+$('itemForm').addEventListener('submit',saveItem);start();
+</script></body></html>
