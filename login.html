@@ -24,7 +24,7 @@ $('signInTab').onclick=()=>{creating=false;awaitingCode=false;$('message').textC
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('submit');btn.disabled=true;$('message').textContent='';const email=$('email').value.trim();let result;
 if(awaitingCode){result=await db.auth.verifyOtp({email,token:$('otp').value.trim(),type:verifyType});}
 else if(creating&&method==='confirm'){result=await db.auth.signUp({email,password:$('password').value,options:{emailRedirectTo:'https://skeyedierglas.vercel.app',data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}});if(!result.error&&!result.data.session){$('message').style.color='#c6f4e0';$('message').textContent='Account created. Check your inbox and confirm your email to enter.';btn.disabled=false;return;}}
-else if(creating&&method==='code'){result=await db.auth.signUp({email,password:'',options:{data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}});verifyType='signup';}
+else if(creating&&method==='code'){result=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}});verifyType='email';}
 else if(!creating&&method==='code'){result=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false}});verifyType='email';}
 else{result=await db.auth.signInWithPassword({email,password:$('password').value});}
 btn.disabled=false;if(result?.error){$('message').textContent=result.error.message;return;}
