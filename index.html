@@ -1,159 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="Screenshot 2025-11-07 203000.png">
-    <title>Sodium Glas - System</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root { --bg: #000000; --cell: #ffffff; --neon: #cbefff; --neon-soft: rgba(209, 210, 255, 0.788); }
-        
-        body { 
-            margin: 0; height: 100vh; 
-            background: radial-gradient(circle at top, #00043e, var(--bg)); 
-            background-size: 200% 200%; 
-            animation: slowRotate 15s ease-in-out infinite;
-            display: flex; justify-content: center; align-items: center; 
-            color: var(--neon); overflow: hidden; font-family: 'Candara Light', sans-serif; 
-        }
-
-        @keyframes slowRotate { 0%, 100% { background-position: 50% 0%; } 50% { background-position: 50% 100%; } }
-
-        /* Restored Floating Header Styling */
-        .header { position: fixed; top: 30px; left: 30px; z-index: 10; letter-spacing: 5px; }
-        
-        .logout-btn { 
-            position: fixed; top: 30px; right: 30px; z-index: 100;
-            background: rgba(203, 239, 255, 0.05); border: 1px solid var(--neon); color: var(--neon);
-            padding: 8px 25px; border-radius: 20px; cursor: pointer; font-family: 'Candara Light';
-            backdrop-filter: blur(10px); transition: 0.3s; letter-spacing: 2px;
-        }
-        .logout-btn:hover { background: var(--neon); color: #000; }
-
-        /* Restored 3D Orientation */
-        .planet-wrapper { perspective: 1200px; }
-        
-        .grid { 
-            display: grid; grid-template-columns: repeat(20, 30px); grid-template-rows: repeat(20, 30px); 
-            gap: 7px; /* Original gap */
-            transform: scale(var(--zoom, 1)) rotateX(70deg); /* Restored 70deg tilt */
-            transform-style: preserve-3d; transition: 0.5s; 
-        }
-
-        .cell { background: var(--cell); border-radius: 34px; height: 30px; cursor: pointer; transition: 0.5s; opacity: 0.3; }
-        .cell:hover { background: var(--neon); opacity: 1; transform: translateZ(20px); box-shadow: 0 0 25px var(--neon); }
-        .owned { background: var(--neon); opacity: 0.72; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
-
-        /* Modal Styling */
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 2000; }
-        .modal-content { 
-            background: rgba(6, 22, 46, 0.5); backdrop-filter: blur(20px);
-            border: 1px solid var(--neon); padding: 40px; border-radius: 30px; 
-            text-align: center; width: 320px; box-shadow: 0 0 50px rgba(0,0,0,1);
-        }
-
-        button.action { background: var(--neon); color: #000; border: none; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: bold; width: 100%; margin: 5px 0; font-family: 'Candara Light'; }
-        .secondary { background: transparent; color: var(--neon); border: 1px solid var(--neon); padding: 10px; border-radius: 10px; width: 100%; cursor: pointer; margin-top: 5px; font-family: 'Candara Light'; }
-    </style>
-</head>
-<body>
-
-    <button class="logout-btn" onclick="logout()">DISCONNECT</button>
-
-    <div class="header">
-        <h1 style="font-weight:100; margin:0;">SODIUM <span style="font-weight:900">GLAS</span></h1>
-        <p id="userInfo" style="font-size: 0.7em; opacity: 0.5; margin-top: 5px;"></p>
-    </div>
-
-    <div class="planet-wrapper">
-        <div class="grid" id="grid"></div>
-    </div>
-
-    <div class="modal" id="modal">
-        <div class="modal-content">
-            <h2 id="slotTitle" style="font-weight: 100; letter-spacing: 3px;">SLOT</h2>
-            <p id="slotStatus" style="opacity:0.6; font-size: 0.8em; margin-bottom: 20px;"></p>
-            <button id="mainBtn" class="action" onclick="handleAction()"></button>
-            <button class="secondary" onclick="enterMuseum()">Enter Museum</button>
-            <button class="secondary" style="border:none; font-size: 10px;" onclick="closeModal()">CANCEL</button>
-        </div>
-    </div>
-
-    <script>
-        const _supabase = supabase.createClient('https://umyynnesolilokzetade.supabase.co', 'sb_publishable_7Ry0VfCXyP_gumhjyLTdQg_6UKuCLSy');
-        const user = localStorage.getItem('sodium_user');
-        const uid = localStorage.getItem('sodium_uid');
-
-        if (!user) window.location.href = 'login.html';
-        document.getElementById('userInfo').innerText = `Hello, ${user} | ID: ${uid}`;
-
-        const grid = document.getElementById('grid');
-        let slotsData = {};
-        let activeSlot = "";
-
-        // Restored Zoom Logic
-        let zoomLevel = 1;
-        window.onwheel = (e) => {
-            zoomLevel += e.deltaY * -0.0005;
-            zoomLevel = Math.min(Math.max(0.5, zoomLevel), 2.5);
-            grid.style.setProperty('--zoom', zoomLevel);
-        };
-
-        async function init() {
-            const { data } = await _supabase.from('museums').select('slot_id, owner_uid');
-            if(data) data.forEach(s => slotsData[s.slot_id] = s.owner_uid);
-            
-            for (let i = 0; i < 400; i++) {
-                const cell = document.createElement('div');
-                const row = String.fromCharCode(65 + Math.floor(i / 20));
-                const col = (i % 20) + 1;
-                const coord = `${row}-${col}`;
-                
-                // Add 'owned' class if data exists in Supabase
-                cell.className = 'cell' + (slotsData[coord] ? ' owned' : '');
-                cell.onclick = () => openModal(coord);
-                grid.appendChild(cell);
-            }
-        }
-
-        function openModal(coord) {
-            const owner = slotsData[coord];
-            activeSlot = coord;
-            document.getElementById('slotTitle').innerText = "Slot " + coord;
-            const btn = document.getElementById('mainBtn');
-            const status = document.getElementById('slotStatus');
-
-            if(owner === uid) {
-                status.innerText = "Status: OWNED BY YOU";
-                btn.innerText = "Edit Museum";
-                btn.style.display = "block";
-            } else if(owner) {
-                status.innerText = "Status: RESERVED BY " + owner;
-                btn.style.display = "none";
-            } else {
-                status.innerText = "Status: AVAILABLE";
-                btn.innerText = "Rent Plot";
-                btn.style.display = "block";
-            }
-            document.getElementById('modal').style.display = 'flex';
-        }
-
-        function handleAction() {
-            const btnText = document.getElementById('mainBtn').innerText;
-            if (btnText === "Rent Plot") {
-                const msg = `Requesting Slot ${activeSlot}. User ID: ${uid}`;
-                window.location.href = `https://wa.me/917979725061?text=${encodeURIComponent(msg)}`;
-            } else { 
-                window.location.href = `museum.html?slot=${activeSlot}&edit=true`; 
-            }
-        }
-
-        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
-        function closeModal() { document.getElementById('modal').style.display = 'none'; }
-        function enterMuseum() { window.location.href = `museum.html?slot=${activeSlot}`; }
-        
-        init();
-    </script>
-</body>
-</html>
-
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b1b"><title>Skeyedier Glas — Your space</title><link rel="icon" type="image/png" href="Screenshot 2025-11-07 203000.png"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--ink:#f3f5ff;--muted:#9fa8c5;--line:#c8d4ff25;--aqua:#a9e8f4;--lilac:#c7b8ff}*{box-sizing:border-box}body{margin:0;min-height:100svh;color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 14% 8%,#243365 0,transparent 35%),radial-gradient(ellipse at 88% 74%,#432b60 0,transparent 35%),linear-gradient(150deg,#070a18,#111a32 58%,#080a18);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.4;background-image:radial-gradient(1px 1px at 15% 20%,#fff 99%,transparent),radial-gradient(1px 1px at 72% 17%,#d9e7ff 99%,transparent),radial-gradient(2px 2px at 40% 80%,#fff 99%,transparent),radial-gradient(1px 1px at 88% 64%,#fff 99%,transparent);background-size:280px 260px}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px clamp(18px,5vw,58px);border-bottom:1px solid var(--line);background:#080d20a6;backdrop-filter:blur(22px)}.brand{display:flex;align-items:center;gap:11px;letter-spacing:.18em;font-size:13px;font-weight:650}.orb{width:29px;height:29px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#b9edff 15%,#9d9cfb 45%,#414b8c 78%);box-shadow:0 0 24px #a8c9ff88}.right{display:flex;align-items:center;gap:14px}.email{color:var(--muted);font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ghost{border:1px solid var(--line);background:#ffffff08;color:var(--ink);padding:9px 14px;border-radius:999px;cursor:pointer;font:inherit}.wrap{position:relative;max-width:1160px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(18px,5vw,42px) 70px}.eyebrow{color:var(--aqua);letter-spacing:.2em;text-transform:uppercase;font-size:10px}.heading{font-size:clamp(32px,6vw,54px);letter-spacing:-.055em;line-height:1.04;font-weight:520;margin:10px 0}.intro{color:var(--muted);max-width:570px;margin:0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:34px 0 15px}.toolbar strong{font-weight:560}.hint{font-size:11px;color:var(--muted)}.frame{position:relative;overflow:auto;padding:24px 18px 30px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#ffffff0a,#ffffff02),#080d20a6;backdrop-filter:blur(18px);box-shadow:0 24px 80px #02040e66;scrollbar-color:#6976a6 transparent}.grid{display:grid;grid-template-columns:repeat(20,29px);gap:7px;width:max-content;margin:auto;transform:rotateX(28deg) scale(.98);transform-origin:center 45%;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.cell{width:29px;height:29px;border:1px solid #dbe7ff30;border-radius:9px;background:linear-gradient(145deg,#b8c9f426,#7f91d00c);box-shadow:inset 0 1px #fff1,0 3px 9px #02040e55;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;position:relative}.cell:hover,.cell:focus-visible{outline:none;z-index:2;transform:translateZ(12px) scale(1.18);border-color:#d8f8ff;background:linear-gradient(145deg,#c4f6ff,#a89af6);box-shadow:0 0 22px #a9e8f477}.cell.owned{background:linear-gradient(145deg,#b5edfa,#9486df);border-color:#e1faff9c;box-shadow:0 0 13px #9eb8ff55,inset 0 1px #fff9}.cell.mine:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:17px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;background:#8491ad}.dot.mine{background:linear-gradient(135deg,#b5edfa,#9486df)}.status{color:var(--muted);font-size:12px;margin-top:14px;min-height:18px}
+.modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:20px;background:#030615bb;backdrop-filter:blur(12px)}.dialog{width:min(100%,390px);padding:28px;border:1px solid #c8d4ff35;border-radius:25px;background:linear-gradient(145deg,#202b50f2,#0d132cf5);box-shadow:0 30px 100px #000b}.dialog h2{font-size:25px;letter-spacing:-.04em;font-weight:540;margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;margin:0 0 20px}.primary{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(110deg,#a9e8f4,#c7b8ff);color:#10152b;font:650 13px inherit;cursor:pointer}.secondary{width:100%;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:var(--ink);cursor:pointer;font:inherit}.close{display:block;margin:13px auto 0;border:0;background:none;color:var(--muted);cursor:pointer;font:inherit}.footer{margin-top:26px;color:#8992ae;font-size:11px;text-align:center}
+@media(max-width:600px){.top{padding:17px}.brand{font-size:11px}.email{max-width:110px}.wrap{padding-top:36px}.frame{padding:18px 12px 22px}.grid{grid-template-columns:repeat(20,26px);gap:6px}.cell{width:26px;height:26px}.toolbar{align-items:flex-start;flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body><header class="top"><div class="brand"><span class="orb"></span>SKEYEDIER GLAS</div><div class="right"><span class="email" id="userEmail"></span><button class="ghost" id="logout">Sign out</button></div></header>
+<main class="wrap"><div class="eyebrow">Your own little corner of the cosmos</div><h1 class="heading" id="welcome">A universe of your own.</h1><p class="intro">Choose a glowing space to begin. Keep your collection private, or let a piece of it be seen.</p>
+<div class="toolbar"><strong>THE CONSTELLATION <span style="color:#a9e8f4">/ 400 SPACES</span></strong><span class="hint">Tap any tile to explore · Scroll sideways on smaller screens</span></div>
+<section class="frame" aria-label="Your 400 spaces"><div class="grid" id="grid"></div></section><div class="legend"><span><i class="dot mine"></i>Your space</span><span><i class="dot"></i>Available</span><span>✦ Every space can hold as many items as you need</span></div><div class="status" id="status" role="status"></div><p class="footer">A quiet place for your ideas, memories and curiosities.</p></main>
+<div class="modal" id="modal"><div class="dialog"><div class="eyebrow">A place in the universe</div><h2 id="slotTitle">Space A-1</h2><p id="slotDescription">This space is waiting to be discovered.</p><button class="primary" id="mainAction">Open space</button><button class="secondary" id="viewAction" hidden>View public collection</button><button class="close" id="cancel">Not now</button></div></div>
+<script>
+const SUPABASE_URL='https://kzxnkijlhygejcnxrcut.supabase.co',SUPABASE_KEY='sb_publishable_tY7FVMvGgte-oEzc_AfJCg_DfZp5THt';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);let user=null,plots=[],activeSlot=null;
+async function start(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('login.html');return;}user=data.user;$('userEmail').textContent=user.email||'';const display=user.user_metadata?.display_name;$('welcome').textContent=display?'Welcome back, '+display+'.':'A universe of your own.';await loadPlots();}
+async function loadPlots(){ $('status').textContent='Mapping your universe…';const {data,error}=await db.from('plots').select('slot_id,owner_id').order('slot_id');if(error){$('status').textContent='Could not load your spaces: '+error.message;return;}plots=data||[];renderGrid();$('status').textContent=plots.filter(p=>p.owner_id===user.id).length+' of 400 spaces are yours.';}
+function renderGrid(){const grid=$('grid');grid.replaceChildren();plots.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='cell'+(p.owner_id?' owned':'')+(p.owner_id===user.id?' mine':'');b.title='Space '+p.slot_id+(p.owner_id===user.id?' · Yours':p.owner_id?' · Occupied':' · Available');b.setAttribute('aria-label',b.title);b.onclick=()=>openSlot(p);grid.appendChild(b);});}
+function openSlot(p){activeSlot=p;$('slotTitle').textContent='Space '+p.slot_id;const mine=p.owner_id===user.id,occupied=!!p.owner_id;$('slotDescription').textContent=mine?'This is your space. Add, organise and choose what stays private.':occupied?'This space belongs to another explorer. You can view anything they have chosen to share.':'This space is waiting for you. Claim it and make it yours.';$('mainAction').textContent=mine?'Open my space':occupied?'Explore shared items':'Claim this space';$('viewAction').hidden=!occupied;$('modal').style.display='grid';}
+$('mainAction').onclick=async()=>{if(!activeSlot)return;if(activeSlot.owner_id===user.id){location.href='museum.html?slot='+encodeURIComponent(activeSlot.slot_id);return;}if(activeSlot.owner_id){location.href='museum.html?slot='+encodeURIComponent(activeSlot.slot_id);return;}const btn=$('mainAction');btn.disabled=true;btn.textContent='Claiming…';const {data,error}=await db.from('plots').update({owner_id:user.id}).eq('slot_id',activeSlot.slot_id).is('owner_id',null).select('slot_id,owner_id').maybeSingle();btn.disabled=false;if(error){btn.textContent='Try again';$('slotDescription').textContent=error.message;return;}if(!data){btn.textContent='Claim this space';$('slotDescription').textContent='Someone just claimed this one. Choose another space.';await loadPlots();return;}location.href='museum.html?slot='+encodeURIComponent(activeSlot.slot_id);};
+$('viewAction').onclick=()=>{if(activeSlot)location.href='museum.html?slot='+encodeURIComponent(activeSlot.slot_id);};$('cancel').onclick=()=>$('modal').style.display='none';$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').style.display='none';});$('logout').onclick=async()=>{await db.auth.signOut();location.replace('login.html');};
+start();
+</script></body></html>
